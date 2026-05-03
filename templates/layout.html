@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Гостиница - Система управления</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; }
+        .header h1 { margin: 0; }
+        .nav { background: #34495e; padding: 10px 20px; }
+        .nav a { color: white; text-decoration: none; padding: 8px 15px; margin-right: 10px; border-radius: 5px; }
+        .nav a:hover { background: #1abc9c; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #2c3e50; color: white; }
+        .btn { display: inline-block; padding: 8px 15px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; }
+        .btn-danger { background: #e74c3c; }
+        .btn-success { background: #2ecc71; }
+        .btn-warning { background: #f39c12; }
+        .free { color: green; font-weight: bold; }
+        .busy { color: red; font-weight: bold; }
+        form div { margin-bottom: 15px; }
+        label { display: inline-block; width: 150px; }
+        input, select, textarea { width: 300px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏨 Система управления гостиницей</h1>
+    </div>
+    <div class="nav">
+        <a href="/">📊 Дашборд</a>
+        <a href="/rooms">🛏️ Номера</a>
+        <a href="/guests">👥 Гости</a>
+        <a href="/bookings">📅 Бронирования</a>
+        <a href="/checkins">🔑 Заселения</a>
+        <a href="/checkouts">🚪 Выселения</a>
+        <a href="/reports">📈 Отчеты</a>
+    </div>
+    <div class="container">
+        {{template "content" .}}
+    </div>
+</body>
+</html>

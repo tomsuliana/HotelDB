@@ -1,0 +1,6 @@
+# Tarantool data files
+data/
+*.snap
+*.xlog
+*.vylog
+*.inprogress

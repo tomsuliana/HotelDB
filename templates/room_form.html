@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Гостиница - Форма номера</title>
+    <meta charset="utf-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; }
+        .nav { background: #34495e; padding: 10px 20px; }
+        .nav a { color: white; text-decoration: none; padding: 8px 15px; margin-right: 10px; border-radius: 5px; }
+        .nav a:hover { background: #1abc9c; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .header-section h2 { margin: 0; color: #2c3e50; }
+        form div { margin-bottom: 15px; }
+        label { display: inline-block; width: 150px; font-weight: bold; }
+        input, select, textarea { width: 300px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .cancel { background: #e74c3c; margin-left: 10px; padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; display: inline-block; }
+        .back-link { display: inline-block; margin-top: 20px; color: #3498db; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏨 Система управления гостиницей</h1>
+    </div>
+    <div class="nav">
+        <a href="/">📊 Дашборд</a>
+        <a href="/rooms">🛏️ Номера</a>
+        <a href="/guests">👥 Гости</a>
+        <a href="/bookings">📅 Бронирования</a>
+        <a href="/checkins">🔑 Заселения</a>
+        <a href="/checkouts">🚪 Выселения</a>
+        <a href="/reports">📈 Отчеты</a>
+    </div>
+    <div class="container">
+        <div class="header-section">
+            <h2>
+                {{if and . (gt .ID 0)}}✏️ Редактирование номера{{else}}Добавление нового номера{{end}}
+            </h2>
+        </div>
+        
+        <form method="POST">
+            <div><label>Номер комнаты:</label><input type="text" name="number" value="{{if .}}{{.Number}}{{end}}" required></div>
+            
+            <div><label>Тип:</label>
+                <select name="type">
+                    <option value="Стандарт" {{if and . (eq .Type "Стандарт")}}selected{{end}}>Стандарт</option>
+                    <option value="Полулюкс" {{if and . (eq .Type "Полулюкс")}}selected{{end}}>Полулюкс</option>
+                    <option value="Люкс" {{if and . (eq .Type "Люкс")}}selected{{end}}>Люкс</option>
+                    <option value="Семейный" {{if and . (eq .Type "Семейный")}}selected{{end}}>Семейный</option>
+                    <option value="Президентский" {{if and . (eq .Type "Президентский")}}selected{{end}}>Президентский</option>
+                </select>
+            </div>
+            
+            <div><label>Этаж:</label><input type="number" name="floor" value="{{if .}}{{.Floor}}{{end}}" required></div>
+            <div><label>Площадь (м²):</label><input type="number" step="0.1" name="area_sqm" value="{{if .}}{{.AreaSqm}}{{end}}" required></div>
+            <div><label>Вместимость (чел):</label><input type="number" name="capacity" value="{{if .}}{{.Capacity}}{{end}}" required></div>
+            
+            <div><label>Тип кроватей:</label>
+                <select name="bed_type">
+                    <option value="2 отдельных" {{if and . (eq .BedType "2 отдельных")}}selected{{end}}>2 отдельных</option>
+                    <option value="1 двуспальная" {{if and . (eq .BedType "1 двуспальная")}}selected{{end}}>1 двуспальная</option>
+                    <option value="2 двуспальные" {{if and . (eq .BedType "2 двуспальные")}}selected{{end}}>2 двуспальные</option>
+                    <option value="раскладушка" {{if and . (eq .BedType "раскладушка")}}selected{{end}}>раскладушка</option>
+                </select>
+            </div>
+            
+            <div><label>Ванная:</label><input type="checkbox" name="has_bathroom" {{if and . .HasBathroom}}checked{{end}}></div>
+            
+            <div><label>Вид из окна:</label>
+                <select name="view_type">
+                    <option value="" {{if and . (eq .ViewType "")}}selected{{end}}>-</option>
+                    <option value="город" {{if and . (eq .ViewType "город")}}selected{{end}}>город</option>
+                    <option value="двор" {{if and . (eq .ViewType "двор")}}selected{{end}}>двор</option>
+                    <option value="парк" {{if and . (eq .ViewType "парк")}}selected{{end}}>парк</option>
+                    <option value="бассейн" {{if and . (eq .ViewType "бассейн")}}selected{{end}}>бассейн</option>
+                </select>
+            </div>
+            
+            <div><label>Цена за ночь:</label><input type="number" step="0.01" name="price_per_night" value="{{if .}}{{.PricePerNight}}{{end}}" required></div>
+            
+            <div><label>Статус:</label>
+                <select name="status">
+                    <option value="свободен" {{if and . (eq .Status "свободен")}}selected{{end}}>свободен</option>
+                    <option value="занят" {{if and . (eq .Status "занят")}}selected{{end}}>занят</option>
+                    <option value="уборка" {{if and . (eq .Status "уборка")}}selected{{end}}>уборка</option>
+                    <option value="ремонт" {{if and . (eq .Status "ремонт")}}selected{{end}}>ремонт</option>
+                </select>
+            </div>
+            
+            <div><label>Примечания:</label><textarea name="notes">{{if .}}{{.Notes}}{{end}}</textarea></div>
+            
+            <div style="margin-top: 25px; padding-left: 150px;">
+                <button type="submit">💾 Сохранить</button>
+                <a href="/rooms" class="cancel">❌ Отмена</a>
+            </div>
+        </form>
+        
+        <a href="/rooms" class="back-link">← Назад к списку номеров</a>
+    </div>
+</body>
+</html>

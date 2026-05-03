@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Гостиница - Новое бронирование</title>
+    <meta charset="utf-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 15px 20px; }
+        .nav { background: #34495e; padding: 10px 20px; }
+        .nav a { color: white; text-decoration: none; padding: 8px 15px; margin-right: 10px; border-radius: 5px; }
+        .nav a:hover { background: #1abc9c; }
+        .container { max-width: 800px; margin: 20px auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .header-section h2 { margin: 0; color: #2c3e50; }
+        
+        .step-indicator {
+            display: flex;
+            margin-bottom: 30px;
+            justify-content: space-around;
+        }
+        .step {
+            text-align: center;
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            flex: 1;
+            margin: 0 5px;
+        }
+        .step.active {
+            background: #3498db;
+            color: white;
+        }
+        .step.completed {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        form div { margin-bottom: 15px; }
+        label { display: inline-block; width: 150px; font-weight: bold; }
+        input, select { width: 250px; padding: 8px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .cancel { background: #e74c3c; margin-left: 10px; padding: 10px 20px; color: white; text-decoration: none; border-radius: 5px; display: inline-block; }
+        
+        .room-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            cursor: pointer;
+        }
+        .room-card.selected {
+            background: #e8f4fd;
+            border-color: #3498db;
+            border-width: 2px;
+        }
+        .room-card:hover { background: #f0f8ff; }
+        .room-card .price { font-size: 18px; color: #e74c3c; font-weight: bold; }
+        
+        .guest-item {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            cursor: pointer;
+        }
+        .guest-item.selected {
+            background: #e8f4fd;
+            border-color: #3498db;
+            border-width: 2px;
+        }
+        .guest-item:hover { background: #f0f8ff; }
+        .guest-item .name { font-weight: bold; font-size: 16px; }
+        .guest-item .phone { color: #666; font-size: 12px; }
+        
+        .new-guest-fields {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        
+        .back-link { display: inline-block; margin-top: 20px; color: #3498db; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏨 Система управления гостиницей</h1>
+    </div>
+    <div class="nav">
+        <a href="/">📊 Дашборд</a>
+        <a href="/rooms">🛏️ Номера</a>
+        <a href="/guests">👥 Гости</a>
+        <a href="/bookings">📅 Бронирования</a>
+        <a href="/checkins">🔑 Заселения</a>
+        <a href="/checkouts">🚪 Выселения</a>
+        <a href="/reports">📈 Отчеты</a>
+    </div>
+    <div class="container">
+        <div class="header-section">
+            <h2>📝 Новое бронирование</h2>
+        </div>
+        
+        <!-- ШАГ 1: Выбор дат -->
+        {{if eq .Step "dates"}}
+        <div class="step-indicator">
+            <div class="step active">1. Даты</div>
+            <div class="step">2. Номер</div>
+            <div class="step">3. Гость</div>
+            <div class="step">4. Подтверждение</div>
+        </div>
+        <form method="GET" action="/bookings/form">
+            <input type="hidden" name="step" value="rooms">
+            <div><label>Дата заезда:</label><input type="date" name="check_in" required></div>
+            <div><label>Дата выезда:</label><input type="date" name="check_out" required></div>
+            <div><button type="submit">Далее →</button></div>
+        </form>
+        {{end}}
+        
+        <!-- ШАГ 2: Выбор номера -->
+        {{if eq .Step "rooms"}}
+        <div class="step-indicator">
+            <div class="step completed">1. Даты</div>
+            <div class="step active">2. Номер</div>
+            <div class="step">3. Гость</div>
+            <div class="step">4. Подтверждение</div>
+        </div>
+        <p><strong>Даты:</strong> {{.CheckIn}} → {{.CheckOut}}</p>
+        
+        <form method="GET" action="/bookings/form" id="roomForm">
+            <input type="hidden" name="step" value="guest">
+            <input type="hidden" name="check_in" value="{{.CheckIn}}">
+            <input type="hidden" name="check_out" value="{{.CheckOut}}">
+            <input type="hidden" name="room_id" id="selectedRoomId" value="">
+            
+            {{range .AvailableRooms}}
+            <div class="room-card" data-room-id="{{.ID}}">
+                <strong>Номер {{.Number}}</strong><br>
+                Тип: {{.Type}} | Вместимость: {{.Capacity}} чел. | Этаж: {{.Floor}}<br>
+                <span class="price">{{.PricePerNight}} ₽/ночь</span>
+            </div>
+            {{end}}
+            
+            {{if eq (len .AvailableRooms) 0}}
+            <p style="color: red;">⚠️ Нет свободных номеров на выбранные даты</p>
+            {{end}}
+            
+            <div style="margin-top: 20px;">
+                <button type="submit" id="nextBtn" disabled>Далее →</button>
+                <a href="/bookings/form" class="cancel">Назад</a>
+            </div>
+        </form>
+        
+        <script>
+            let selectedRoom = null;
+            const roomCards = document.querySelectorAll('.room-card');
+            const nextBtn = document.getElementById('nextBtn');
+            const roomIdInput = document.getElementById('selectedRoomId');
+            
+            roomCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Убираем выделение с предыдущего
+                    if (selectedRoom) {
+                        selectedRoom.classList.remove('selected');
+                    }
+                    // Выделяем текущий
+                    selectedRoom = this;
+                    selectedRoom.classList.add('selected');
+                    // Сохраняем ID
+                    roomIdInput.value = selectedRoom.dataset.roomId;
+                    // Включаем кнопку
+                    nextBtn.disabled = false;
+                });
+            });
+        </script>
+        {{end}}
+        
+        
+        {{if eq .Step "guest"}}
+        <div class="step-indicator">
+            <div class="step completed">1. Даты</div>
+            <div class="step completed">2. Номер</div>
+            <div class="step active">3. Гость</div>
+            <div class="step">4. Подтверждение</div>
+        </div>
+        <p><strong>Даты:</strong> {{.CheckIn}} → {{.CheckOut}}</p>
+        <p><strong>Номер:</strong> {{.RoomID}}</p>
+
+        <form method="POST" action="/bookings/form" id="guestForm">
+            <input type="hidden" name="check_in" value="{{.CheckIn}}">
+            <input type="hidden" name="check_out" value="{{.CheckOut}}">
+            <input type="hidden" name="room_id" value="{{.RoomID}}">
+            <input type="hidden" name="guest_option" id="guestOption" value="">
+            
+            <div class="guest-item" data-guest-id="new">
+                <div class="name">➕ Создать нового гостя</div>
+            </div>
+            
+            {{range .Guests}}
+            <div class="guest-item" data-guest-id="{{.ID}}">
+                <div class="name">{{.LastName}} {{.FirstName}} {{.MiddleName}}</div>
+                <div class="phone">📞 {{.Phone}} | 🆔 {{.PassportSeries}} {{.PassportNumber}}</div>
+            </div>
+            {{end}}
+            
+            <div id="newGuestFields" class="new-guest-fields" style="display: none;">
+                <h3>Информация о новом госте</h3>
+                <div><label>Фамилия:</label><input type="text" name="new_last_name" id="new_last_name"></div>
+                <div><label>Имя:</label><input type="text" name="new_first_name" id="new_first_name"></div>
+                <div><label>Отчество:</label><input type="text" name="new_middle_name" id="new_middle_name"></div>
+                <div><label>Серия паспорта:</label><input type="text" name="new_passport_series" id="new_passport_series"></div>
+                <div><label>Номер паспорта:</label><input type="text" name="new_passport_number" id="new_passport_number"></div>
+                <div><label>Кем выдан:</label><input type="text" name="new_passport_issued_by" id="new_passport_issued_by"></div>
+                <div><label>Дата выдачи:</label><input type="date" name="new_passport_date" id="new_passport_date"></div>
+                <div><label>Дата рождения:</label><input type="date" name="new_birth_date" id="new_birth_date"></div>
+                <div><label>Телефон:</label><input type="text" name="new_phone" id="new_phone"></div>
+                <div><label>Email:</label><input type="email" name="new_email" id="new_email"></div>
+                <div><label>Город:</label><input type="text" name="new_city" id="new_city"></div>
+                <div><label>Адрес:</label><textarea name="new_address" id="new_address" rows="2"></textarea></div>
+                <div><label>Примечания:</label><textarea name="new_notes" id="new_notes" rows="2"></textarea></div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button type="submit" id="submitBtn" disabled>Забронировать</button>
+                <a href="/bookings/form" class="cancel">Назад</a>
+            </div>
+        </form>
+
+        <script>
+            let selectedGuest = null;
+            let isNewGuest = false;
+            const guestItems = document.querySelectorAll('.guest-item');
+            const submitBtn = document.getElementById('submitBtn');
+            const guestOptionInput = document.getElementById('guestOption');
+            const newGuestFields = document.getElementById('newGuestFields');
+            
+            function setRequiredFields(required) {
+                const fields = ['new_last_name', 'new_first_name', 'new_passport_series', 'new_passport_number', 'new_birth_date', 'new_phone'];
+                fields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    if (field) field.required = required;
+                });
+            }
+            
+            guestItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Убираем выделение с предыдущего
+                    if (selectedGuest) {
+                        selectedGuest.classList.remove('selected');
+                    }
+                    // Выделяем текущий
+                    selectedGuest = this;
+                    selectedGuest.classList.add('selected');
+                    
+                    const guestId = this.dataset.guestId;
+                    
+                    if (guestId === 'new') {
+                        isNewGuest = true;
+                        guestOptionInput.value = 'new';
+                        newGuestFields.style.display = 'block';
+                        setRequiredFields(true);
+                    } else {
+                        isNewGuest = false;
+                        guestOptionInput.value = guestId;
+                        newGuestFields.style.display = 'none';
+                        setRequiredFields(false);
+                    }
+                    
+                    submitBtn.disabled = false;
+                });
+            });
+            
+            // При отправке формы для нового гостя создаём скрытые поля
+            document.getElementById('guestForm').addEventListener('submit', function(e) {
+                if (isNewGuest) {
+                    // Убедимся, что guest_option установлено в 'new'
+                    guestOptionInput.value = 'new';
+                }
+                return true;
+            });
+        </script>
+        {{end}}
+        
+        <a href="/bookings" class="back-link">← Назад к бронированиям</a>
+    </div>
+</body>
+</html>
